@@ -65,7 +65,8 @@ spec:
                 selector:
                   app: sample-app
                 ports:
-                  - protocol: TCP
+                  - name: http
+                    protocol: TCP
                     port: 80
                     targetPort: 3000
               ---
@@ -79,7 +80,7 @@ spec:
                   kind: Service
                   name: sample-service
                 port:
-                  targetPort: 3000
+                  targetPort: http
                 tls:
                   termination: edge
               EOF

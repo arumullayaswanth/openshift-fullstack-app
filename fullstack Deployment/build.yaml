@@ -21,7 +21,7 @@ spec:
     type: Git 
     git:
       uri: "https://github.com/arumullayaswanth/Hotstar-GitOps-project.git"
-      ref: main     # change if your default branch is not 'main'
+      ref: master     # change if your default branch is not 'master'
     contextDir: "." # if Dockerfile is at repo root
   strategy:
     type: Docker
