@@ -1,0 +1,46 @@
+##
+# File: FULLSTACK-DEPLOYMENT/build.yaml
+# Purpose: OpenShift BuildConfig and ImageStream to build a Node.js image from Git.
+# Usage:
+# - Update `namespace`, `git.uri`, and `ref` as needed.
+# - Apply with: `oc apply -f FULLSTACK-DEPLOYMENT/build.yaml`
+# - Start a build: `oc start-build nodejs-build --follow`
+# Notes: Ensure webhooks/credentials are configured if using GitHub triggers.
+##
+---
+apiVersion: build.openshift.io/v1 # build config version
+kind: BuildConfig
+metadata:
+  name: nodejs-build
+  namespace: yaswanth-arumulla-dev # namespace
+  labels:
+    app: nodejs-app
+spec:
+  runPolicy: Serial
+  source:
+    type: Git 
+    git:
+      uri: "https://github.com/arumullayaswanth/Hotstar-GitOps-project.git"
+      ref: main     # change if your default branch is not 'main'
+    contextDir: "." # if Dockerfile is at repo root
+  strategy:
+    type: Docker
+    dockerStrategy: {}
+  output: 
+    to:
+      kind: ImageStreamTag
+      name: nodejs-image:latest  # Image name
+  triggers: # trigger is used to build the image when the code is pushed to the repository
+    - type: GitHub # type of trigger
+      github:
+        secret: mySuperSecretKey123   # 🔑 choose your own secret string  (It is a secret key for the github webhook)
+    - type: ConfigChange # ConfigChange is used to build the image when the config is changed
+    - type: ImageChange 
+---
+apiVersion: image.openshift.io/v1 # image stream version
+kind: ImageStream # image stream kind (After creating the image the image will be store Here)
+metadata:
+  name: nodejs-image  #Image calling on this name
+  namespace: yaswanth-arumulla-dev # namespace
+  labels: # label is used to identify the image
+    app: nodejs-app # label

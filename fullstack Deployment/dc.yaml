@@ -1,0 +1,72 @@
+##
+# File: FULLSTACK-DEPLOYMENT/dc.yaml
+# Purpose: DeploymentConfig, Service, and Route for the Node.js app on OpenShift.
+# Usage:
+# - Update `namespace` and image reference to match your ImageStream/project.
+# - Apply with: `oc apply -f FULLSTACK-DEPLOYMENT/dc.yaml`
+# Notes: Exposes port 3000 and creates an edge-terminated Route.
+##
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+  name: nodejs-app
+  namespace: yaswanth-arumulla-dev
+  labels:
+    app: nodejs-app
+spec:
+  replicas: 1
+  selector:
+    app: nodejs-app
+  template:
+    metadata:
+      labels:
+        app: nodejs-app
+    spec:
+      containers:
+        - name: nodejs-app
+          image: image-registry.openshift-image-registry.svc:5000/yaswanth-arumulla-dev/nodejs-image:latest  #It is a default image In open sheet
+          ports:
+            - containerPort: 3000
+  strategy:
+    type: Rolling # Rolling is used to update the image when the new image is pushed to the repository (Create the image and after that delete the image)
+  triggers:
+    - type: ConfigChange # ConfigChange is used to update the image when the config is changed
+    - type: ImageChange
+      imageChangeParams:
+        automatic: true
+        containerNames:
+          - nodejs-app
+        from:
+          kind: ImageStreamTag
+          name: nodejs-image:latest
+          namespace: yaswanth-arumulla-dev
+---
+apiVersion: v1 # service version
+kind: Service
+metadata:
+  name: nodejs-app
+  namespace: yaswanth-arumulla-dev # namespace
+  labels:
+    app: nodejs-app # label
+spec:
+  selector:
+    app: nodejs-app # label
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: route.openshift.io/v1 # route version
+kind: Route # route kind (After creating the route the route will be store Here)
+metadata:
+  name: nodejs-app
+  namespace: yaswanth-arumulla-dev # namespace
+spec:
+  to:
+    kind: Service 
+    name: nodejs-app # service name
+  port:
+    targetPort: 3000
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect 
